@@ -50,3 +50,24 @@ try {
 ```
 
 The adapter requires a `HarnessV1SandboxProvider`. Pi has no in-sandbox bridge, so the sandbox doesn't need to expose any ports — `@ai-sdk/sandbox-vercel` or `@ai-sdk/sandbox-just-bash` both work.
+
+## Inline extensions
+
+Use `extensionFactories` to load trusted inline Pi extensions for each harness session:
+
+```ts
+import type { ExtensionFactory } from '@earendil-works/pi-coding-agent';
+import { createPi } from '@ai-sdk/harness-pi';
+
+const announceSession: ExtensionFactory = pi => {
+  pi.on('agent_start', () => {
+    console.log('Pi agent started');
+  });
+};
+
+const harness = createPi({
+  extensionFactories: [announceSession],
+});
+```
+
+Extension factories execute in the host Node.js process, so only pass factories you trust. This option does not enable filesystem extension discovery: user, project, personal, and settings-based Pi extensions remain disabled. Themes and prompt templates also remain disabled.
