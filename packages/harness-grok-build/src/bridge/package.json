@@ -1,0 +1,10 @@
+{
+  "name": "harness-grok-build-bridge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xai-official/grok": "0.2.105",
+    "ws": "8.21.0"
+  }
+}
