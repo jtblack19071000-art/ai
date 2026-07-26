@@ -47,6 +47,7 @@ export {
   type LazySchema,
   type Schema,
 } from './schema';
+export { secureJsonParse } from './secure-json-parse';
 export * from './uint8-utils';
 export { validateDownloadUrl } from './validate-download-url';
 export * from './validate-types';
