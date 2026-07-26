@@ -29,7 +29,7 @@ type GoogleGenerativeAIEmbeddingConfig = {
 export class GoogleGenerativeAIEmbeddingModel implements EmbeddingModelV2<string> {
   readonly specificationVersion = 'v2';
   readonly modelId: GoogleGenerativeAIEmbeddingModelId;
-  readonly maxEmbeddingsPerCall = 2048;
+  readonly maxEmbeddingsPerCall = 100;
   readonly supportsParallelCalls = true;
 
   private readonly config: GoogleGenerativeAIEmbeddingConfig;
