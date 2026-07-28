@@ -139,7 +139,7 @@ describe('logWarnings', () => {
   });
 
   describe('when AI_SDK_LOG_WARNINGS is unset/undefined (default behavior)', () => {
-    it('should show console.info once for first warning(s), then log to console.warn for each warning', () => {
+    it('should log the information note and warning to console.warn without logging to stdout', () => {
       const warning: SharedV3Warning = {
         type: 'other',
         message: 'Test warning message',
@@ -148,15 +148,19 @@ describe('logWarnings', () => {
 
       logWarnings({ warnings, provider: 'myProvider', model: 'myModel' });
 
-      expect(mockConsoleInfo).toHaveBeenCalledTimes(1);
-      expect(mockConsoleInfo).toHaveBeenCalledWith(FIRST_WARNING_INFO_MESSAGE);
-      expect(mockConsoleWarn).toHaveBeenCalledTimes(1);
-      expect(mockConsoleWarn).toHaveBeenCalledWith(
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
+      expect(mockConsoleWarn).toHaveBeenNthCalledWith(
+        1,
+        FIRST_WARNING_INFO_MESSAGE,
+      );
+      expect(mockConsoleWarn).toHaveBeenNthCalledWith(
+        2,
         'AI SDK Warning (myProvider / myModel): Test warning message',
       );
     });
 
-    it('should only show console.info on the first non-empty call', () => {
+    it('should only log the information note on the first non-empty call', () => {
       const first: Warning[] = [
         { type: 'other', message: '1' } as SharedV3Warning,
       ];
@@ -167,16 +171,18 @@ describe('logWarnings', () => {
       logWarnings({ warnings: first, provider: 'a', model: 'b' });
       logWarnings({ warnings: second, provider: 'a', model: 'b' });
 
-      // Info on first call only
-      expect(mockConsoleInfo).toHaveBeenCalledTimes(1);
-      expect(mockConsoleInfo).toHaveBeenCalledWith(FIRST_WARNING_INFO_MESSAGE);
-      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(3);
       expect(mockConsoleWarn).toHaveBeenNthCalledWith(
         1,
-        'AI SDK Warning (a / b): 1',
+        FIRST_WARNING_INFO_MESSAGE,
       );
       expect(mockConsoleWarn).toHaveBeenNthCalledWith(
         2,
+        'AI SDK Warning (a / b): 1',
+      );
+      expect(mockConsoleWarn).toHaveBeenNthCalledWith(
+        3,
         'AI SDK Warning (a / b): 2',
       );
     });
@@ -192,20 +198,20 @@ describe('logWarnings', () => {
         provider: 'prov',
         model: 'mod',
       });
-      expect(mockConsoleInfo).toHaveBeenCalledOnce();
-      expect(mockConsoleWarn).toHaveBeenCalledOnce();
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
 
       logWarnings({ warnings: [], provider: 'prov', model: 'mod' });
-      expect(mockConsoleInfo).toHaveBeenCalledOnce();
-      expect(mockConsoleWarn).toHaveBeenCalledOnce();
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
 
       logWarnings({
         warnings: [{ type: 'other', message: 't2' } as SharedV3Warning],
         provider: 'prov',
         model: 'mod',
       });
-      expect(mockConsoleInfo).toHaveBeenCalledOnce(); // only once
-      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(3);
     });
 
     it('should handle various warning types per formatWarning', () => {
@@ -228,20 +234,24 @@ describe('logWarnings', () => {
 
       logWarnings({ warnings, provider: 'zzz', model: 'MMM' });
 
-      expect(mockConsoleInfo).toHaveBeenCalledTimes(1);
-      expect(mockConsoleWarn).toHaveBeenCalledTimes(3);
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(4);
       expect(mockConsoleWarn).toHaveBeenNthCalledWith(
         1,
-        'AI SDK Warning (zzz / MMM): ' +
-          'The feature "mediaType" is not supported. detail',
+        FIRST_WARNING_INFO_MESSAGE,
       );
       expect(mockConsoleWarn).toHaveBeenNthCalledWith(
         2,
         'AI SDK Warning (zzz / MMM): ' +
-          'The feature "voice" is not supported. detail2',
+          'The feature "mediaType" is not supported. detail',
       );
       expect(mockConsoleWarn).toHaveBeenNthCalledWith(
         3,
+        'AI SDK Warning (zzz / MMM): ' +
+          'The feature "voice" is not supported. detail2',
+      );
+      expect(mockConsoleWarn).toHaveBeenNthCalledWith(
+        4,
         'AI SDK Warning (zzz / MMM): other msg',
       );
     });
@@ -253,7 +263,7 @@ describe('logWarnings', () => {
         model: 'unknown model',
       });
 
-      expect(mockConsoleInfo).toHaveBeenCalledTimes(1);
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
       expect(mockConsoleWarn).toHaveBeenCalledWith(
         'AI SDK Warning (unknown provider / unknown model): messx',
       );
@@ -274,10 +284,14 @@ describe('logWarnings', () => {
 
       logWarnings({ warnings, provider: 'p1', model: 'm1' });
 
-      expect(mockConsoleInfo).toHaveBeenCalledOnce();
-      expect(mockConsoleInfo).toHaveBeenCalledWith(FIRST_WARNING_INFO_MESSAGE);
-      expect(mockConsoleWarn).toHaveBeenCalledOnce();
-      expect(mockConsoleWarn).toHaveBeenCalledWith(
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
+      expect(mockConsoleWarn).toHaveBeenNthCalledWith(
+        1,
+        FIRST_WARNING_INFO_MESSAGE,
+      );
+      expect(mockConsoleWarn).toHaveBeenNthCalledWith(
+        2,
         'AI SDK Warning (p1 / m1): Test warning with undefined logger',
       );
     });
@@ -304,16 +318,16 @@ describe('logWarnings', () => {
         provider: 'abc',
         model: 'bbb',
       });
-      expect(mockConsoleInfo).toHaveBeenCalledTimes(1);
-      expect(mockConsoleWarn).toHaveBeenCalledTimes(1);
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
 
       logWarnings({
         warnings: [{ type: 'other', message: 'bar' } as SharedV3Warning],
         provider: 'abc',
         model: 'bbb',
       });
-      expect(mockConsoleInfo).toHaveBeenCalledTimes(1);
-      expect(mockConsoleWarn).toHaveBeenCalledTimes(2);
+      expect(mockConsoleInfo).not.toHaveBeenCalled();
+      expect(mockConsoleWarn).toHaveBeenCalledTimes(3);
     });
 
     it('should not display information note when using custom logger', () => {

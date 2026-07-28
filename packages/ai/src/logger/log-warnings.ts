@@ -117,7 +117,7 @@ export const logWarnings: LogWarningsFunction = options => {
   // display information note on first call
   if (!hasLoggedBefore) {
     hasLoggedBefore = true;
-    console.info(FIRST_WARNING_INFO_MESSAGE);
+    console.warn(FIRST_WARNING_INFO_MESSAGE);
   }
 
   // default behavior: log warnings to the console
