@@ -103,7 +103,7 @@ importers:
         specifier: 3.0.90
         version: link:../../packages/openai
       '@ai-sdk/perplexity':
-        specifier: 3.0.48
+        specifier: 3.0.49
         version: link:../../packages/perplexity
       '@ai-sdk/provider-utils':
         specifier: 4.0.41
