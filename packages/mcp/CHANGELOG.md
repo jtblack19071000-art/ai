@@ -1,5 +1,11 @@
 # @ai-sdk/mcp
 
+## 2.0.20
+
+### Patch Changes
+
+- 97f0565: Honor MCP request deadlines and support bounding or aborting client initialization.
+
 ## 2.0.19
 
 ### Patch Changes
